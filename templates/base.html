@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ session.get('theme', 'light') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI AnswerSheet Evaluation System{% endblock %}</title>
+    <!-- Modern Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Early Theme Script to prevent FOUC -->
+    <script>
+        (function() {
+            var sessionTheme = "{{ session.get('theme', '') }}";
+            var savedTheme = localStorage.getItem('theme');
+            var activeTheme = sessionTheme || savedTheme || 'light';
+            document.documentElement.setAttribute('data-theme', activeTheme);
+            localStorage.setItem('theme', activeTheme);
+        })();
+    </script>
+    {% block extra_css %}{% endblock %}
+    {% block meta_refresh %}{% endblock %}
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('home') }}" class="logo">
+                <span class="logo-badge">AI</span>
+                <span>SmartGrade</span>
+            </a>
+            <ul class="nav-links">
+                {% if (request.endpoint and request.endpoint.startswith('student.')) or (request.path and request.path.startswith('/student')) %}
+                    <li><a href="{{ url_for('student.lookup') }}" class="nav-link nav-highlight">Student Portal</a></li>
+                {% else %}
+                    <li><a href="{{ url_for('home') }}" class="nav-link {% if request.endpoint == 'home' %}nav-highlight{% endif %}">Home</a></li>
+                    <li><a href="{{ url_for('about') }}" class="nav-link {% if request.endpoint == 'about' %}nav-highlight{% endif %}">About Us</a></li>
+                    <li><a href="{{ url_for('support') }}" class="nav-link {% if request.endpoint == 'support' %}nav-highlight{% endif %}">Support</a></li>
+                    <li><a href="{{ url_for('student.lookup') }}" class="nav-link {% if request.endpoint == 'student.lookup' %}nav-highlight{% endif %}">Student Portal</a></li>
+                    
+                    {% if session.get('user_id') %}
+                        {% if session.get('role') == 'teacher' %}
+                            <li><a href="{{ url_for('teacher.dashboard') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('teacher.') %}nav-highlight{% endif %}">Dashboard</a></li>
+                        {% endif %}
+                        <li class="nav-user-badge">👤 {{ session.get('name') }}</li>
+                        <li><a href="{{ url_for('auth.logout') }}" class="nav-link nav-btn-outline">Logout</a></li>
+                    {% else %}
+                        <li><a href="{{ url_for('auth.login') }}" class="nav-link {% if request.endpoint == 'auth.login' %}nav-highlight{% endif %}">Teacher Login</a></li>
+                        <li>
+                            <a href="{{ url_for('auth.register') }}" class="nav-link nav-btn">
+                                <svg class="nav-btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                                <span>Register</span>
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    <!-- Professional Settings Dropdown (Next to Register) -->
+                    <li class="nav-dropdown" id="settingsDropdownContainer">
+                        <button type="button" class="nav-link nav-settings-btn" id="settingsDropdownBtn" aria-expanded="false" aria-label="Settings dropdown menu">
+                            <svg class="nav-settings-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                            </svg>
+                            <span>Settings</span>
+                            <span class="dropdown-caret">▾</span>
+                        </button>
+                        <div class="nav-dropdown-menu" id="settingsDropdownMenu">
+                            <div class="dropdown-header">Appearance</div>
+                            <a href="{{ url_for('toggle_theme', next=request.path) }}" class="dropdown-item js-theme-toggle-btn">
+                                {% if session.get('theme') == 'dark' %}
+                                    <span class="dropdown-item-icon">☀️</span>
+                                    <div class="dropdown-item-text">
+                                        <strong>Light Mode</strong>
+                                        <small>Switch to bright theme</small>
+                                    </div>
+                                {% else %}
+                                    <span class="dropdown-item-icon">🌙</span>
+                                    <div class="dropdown-item-text">
+                                        <strong>Dark Mode</strong>
+                                        <small>Switch to dark theme</small>
+                                    </div>
+                                {% endif %}
+                            </a>
+
+                            <div class="dropdown-divider"></div>
+                            <div class="dropdown-header">Account Security</div>
+                            <a href="{{ url_for('auth.reset_password') }}" class="dropdown-item">
+                                <span class="dropdown-item-icon">🔑</span>
+                                <div class="dropdown-item-text">
+                                    <strong>Reset Password</strong>
+                                    <small>Update login credentials</small>
+                                </div>
+                            </a>
+
+                            {% if session.get('user_id') %}
+                            <a href="{{ url_for('auth.delete_account') }}" class="dropdown-item dropdown-item-danger">
+                                <span class="dropdown-item-icon">🗑️</span>
+                                <div class="dropdown-item-text">
+                                    <strong>Delete Account</strong>
+                                    <small>Permanently remove account</small>
+                                </div>
+                            </a>
+                            {% endif %}
+
+                            <div class="dropdown-divider"></div>
+                            <a href="{{ url_for('settings') }}" class="dropdown-item dropdown-item-footer">
+                                <span>⚙️ Open Full Settings</span>
+                            </a>
+                        </div>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </header>
+
+    <!-- Flash Messages -->
+    <div class="flash-wrapper">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <span class="alert-icon">
+                            {% if category == 'success' %}✓{% elif category == 'danger' %}⚠️{% elif category == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+                        </span>
+                        <span class="alert-text">{{ message }}</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <div class="logo" style="margin-bottom: 0.75rem;">
+                        <span class="logo-badge">AI</span>
+                        <span style="color: #ffffff;">SmartGrade</span>
+                    </div>
+                    <p class="footer-desc">
+                        Automated, transparent, and multi-stage evaluation platform powered by OpenCV, Hybrid OCR, SBERT semantics, and Random Forest scoring.
+                    </p>
+                </div>
+                <div class="footer-col">
+                    <h4 class="footer-title">Navigation</h4>
+                    <ul class="footer-links">
+                        {% if (request.endpoint and request.endpoint.startswith('student.')) or (request.path and request.path.startswith('/student')) %}
+                            <li><a href="{{ url_for('student.lookup') }}">Student Portal</a></li>
+                        {% else %}
+                            <li><a href="{{ url_for('home') }}">Home</a></li>
+                            <li><a href="{{ url_for('about') }}">About Us</a></li>
+                            <li><a href="{{ url_for('support') }}">Support & Help</a></li>
+                            <li><a href="{{ url_for('auth.login') }}">Teacher Portal</a></li>
+                            <li><a href="{{ url_for('student.lookup') }}">Student Portal</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4 class="footer-title">Architecture</h4>
+                    <ul class="footer-links">
+                        <li><span>Hybrid OCR Engine</span></li>
+                        <li><span>Semantic Vector Matching</span></li>
+                        <li><span>Machine Learning Regression</span></li>
+                        <li><span>100% Private Local Execution</span></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 AI Powered Automated AnswerSheet Evaluation System. Engineered for Academic Assessment.</p>
+            </div>
+        </div>
+    </footer>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var dropdownContainer = document.getElementById('settingsDropdownContainer');
+            var dropdownBtn = document.getElementById('settingsDropdownBtn');
+
+            if (dropdownBtn && dropdownContainer) {
+                dropdownBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    var isExpanded = dropdownContainer.classList.contains('active');
+                    dropdownContainer.classList.toggle('active');
+                    dropdownBtn.setAttribute('aria-expanded', !isExpanded);
+                });
+
+                document.addEventListener('click', function(e) {
+                    if (!dropdownContainer.contains(e.target)) {
+                        dropdownContainer.classList.remove('active');
+                        dropdownBtn.setAttribute('aria-expanded', 'false');
+                    }
+                });
+            }
+
+            // Sync theme toggle click event across dropdown and settings page
+            var themeToggleBtns = document.querySelectorAll('.js-theme-toggle-btn');
+            themeToggleBtns.forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    var currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+                    var newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                    document.documentElement.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('theme', newTheme);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

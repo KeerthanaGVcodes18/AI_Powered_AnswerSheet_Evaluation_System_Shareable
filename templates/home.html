@@ -1,0 +1,553 @@
+{% extends "base.html" %}
+
+{% block title %}AI Powered Automated AnswerSheet Evaluation System - Home{% endblock %}
+
+{% block content %}
+<!-- =========================================================
+     1. HERO SECTION WITH REAL-TIME AI EVALUATION VISUAL
+     ========================================================= -->
+<section class="home-hero">
+    <div class="hero-grid">
+        <!-- Hero Left Column: Copy & CTAs -->
+        <div class="hero-content">
+            <div class="hero-pill">
+                <span class="pulse-dot"></span>
+                <span>Intelligent Answer Sheet Evaluation Engine</span>
+            </div>
+            <h1 class="hero-main-title">
+                AI-Powered Automated<br>
+                <span class="gradient-text">AnswerSheet Evaluation</span><br>
+                System
+            </h1>
+            <p class="hero-tagline">Smarter Evaluation. Faster Results. Meaningful Feedback.</p>
+            <p class="hero-description">
+                An intelligent, end-to-end evaluation system designed to automatically assess both <strong>digital/typed</strong> and <strong>handwritten student answer sheets</strong> using advanced document processing, computer vision, hybrid OCR, NLP concept extraction, semantic similarity, and machine learning score regression.
+            </p>
+            
+            <div class="hero-cta-group">
+                {% if session.get('user_id') and session.get('role') == 'teacher' %}
+                    <a href="{{ url_for('teacher.dashboard') }}" class="btn-primary hero-btn">
+                        <span>👨‍🏫 Teacher Dashboard</span>
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn-primary hero-btn">
+                        <span>👨‍🏫 Teacher Portal</span>
+                    </a>
+                {% endif %}
+                <a href="{{ url_for('student.lookup') }}" class="btn-secondary hero-btn">
+                    <span>🎓 Student Portal</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Hero Right Column: Real-Time AI Evaluation Engine Visual with Laser Scan & Metrics -->
+        <div class="hero-visual">
+            <div class="sim-card-wrap">
+                <div class="sim-card-glow"></div>
+                
+                <div class="engine-card">
+                    <!-- Engine Top Header -->
+                    <div class="engine-topbar">
+                        <div class="sim-window-dots">
+                            <span class="w-dot red"></span>
+                            <span class="w-dot yellow"></span>
+                            <span class="w-dot green"></span>
+                        </div>
+                        <div class="engine-header-title">
+                            <span class="radar-beacon"></span>
+                            <span>Real-Time Evaluation Engine</span>
+                        </div>
+                        <span class="engine-status-tag">ACTIVE RUN</span>
+                    </div>
+
+                    <!-- Live Scanner & Document Processing View -->
+                    <div class="scanner-viewport">
+                        <div class="scan-sheet-doc">
+                            <div class="doc-line doc-line-title"></div>
+                            <div class="doc-line doc-line-long"></div>
+                            <div class="doc-line doc-line-med"></div>
+                            <div class="doc-line doc-line-long"></div>
+                            <div class="doc-line doc-line-short"></div>
+                            <!-- Sweeping Laser Beam Animation -->
+                            <div class="laser-beam"></div>
+                        </div>
+                        <div class="scanner-meta-badge">
+                            <span>Scanning Page 1 of 1</span>
+                            <span class="scan-dot"></span>
+                        </div>
+                    </div>
+
+                    <!-- Real-Time Feature Processing Meters -->
+                    <div class="engine-metrics-list">
+                        <!-- OCR Metric -->
+                        <div class="engine-metric-row">
+                            <div class="metric-row-header">
+                                <span class="metric-row-name">👁️ Hybrid OCR Confidence</span>
+                                <span class="metric-row-val">95.1%</span>
+                            </div>
+                            <div class="metric-bar-track">
+                                <div class="metric-bar-fill fill-ocr"></div>
+                            </div>
+                        </div>
+
+                        <!-- SBERT Metric -->
+                        <div class="engine-metric-row">
+                            <div class="metric-row-header">
+                                <span class="metric-row-name">🌐 SBERT Semantic Cosine</span>
+                                <span class="metric-row-val">0.88</span>
+                            </div>
+                            <div class="metric-bar-track">
+                                <div class="metric-bar-fill fill-sbert"></div>
+                            </div>
+                        </div>
+
+                        <!-- NLP Metric -->
+                        <div class="engine-metric-row">
+                            <div class="metric-row-header">
+                                <span class="metric-row-name">🧠 NLP Keyword & Concept Match</span>
+                                <span class="metric-row-val">87.5%</span>
+                            </div>
+                            <div class="metric-bar-track">
+                                <div class="metric-bar-fill fill-nlp"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Final Score & Feedback Display -->
+                    <div class="engine-output-box">
+                        <div class="engine-output-header">
+                            <div>
+                                <span class="engine-output-sub">Predicted Score</span>
+                                <div class="engine-output-score">
+                                    <span class="score-bold">8.5</span>
+                                    <span class="score-total">/ 10.0</span>
+                                </div>
+                            </div>
+                            <div class="grade-pill-glow">Grade A</div>
+                        </div>
+                        <div class="engine-feedback-text">
+                            💬 <em>"Strong conceptual clarity; accurately covered core topics with high semantic alignment."</em>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     2. IMPACT & METRICS SECTION
+     ========================================================= -->
+<section class="metrics-strip-section">
+    <div class="metrics-grid">
+        <div class="metric-box">
+            <div class="metric-icon">🔒</div>
+            <div class="metric-value">100% Private</div>
+            <div class="metric-title">Local Execution</div>
+            <p class="metric-desc">Complete evaluation runs securely within your local system environment.</p>
+        </div>
+        <div class="metric-box">
+            <div class="metric-icon">📑</div>
+            <div class="metric-value">Dual Format</div>
+            <div class="metric-title">Typed Digital & Handwritten</div>
+            <p class="metric-desc">Direct text extraction for digital PDFs, vision preprocessing for scans.</p>
+        </div>
+        <div class="metric-box">
+            <div class="metric-icon">👁️</div>
+            <div class="metric-value">Hybrid OCR</div>
+            <div class="metric-title">Multi-Engine Recognition</div>
+            <p class="metric-desc">Adaptive binarization and stroke preservation for high legibility.</p>
+        </div>
+        <div class="metric-box">
+            <div class="metric-icon">🧠</div>
+            <div class="metric-value">384-Dim Vector</div>
+            <div class="metric-title">Deep Semantic Evaluation</div>
+            <p class="metric-desc">Understands conceptual meaning far beyond rigid keyword matching.</p>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     3. 8-STAGE AI EVALUATION PIPELINE SECTION
+     ========================================================= -->
+<section class="section-container" id="pipeline">
+    <div class="section-header">
+        <div class="hero-pill" style="margin-bottom: 0.5rem;">⚙️ Multi-Stage Architecture</div>
+        <h2 class="section-title">How Intelligent Evaluation Works</h2>
+        <p class="section-subtitle">A deterministic and machine learning pipeline engineered for precision and transparency</p>
+    </div>
+
+    <div class="pipeline-flow-grid">
+        <!-- Stage 1 -->
+        <div class="pipeline-card">
+            <div class="pipeline-card-num">01</div>
+            <div class="pipeline-card-icon">📄</div>
+            <h3 class="pipeline-card-title">PDF Ingestion</h3>
+            <p class="pipeline-card-desc">Character density analysis determines digital/typed vs scanned PDF structure.</p>
+        </div>
+
+        <!-- Stage 2 -->
+        <div class="pipeline-card">
+            <div class="pipeline-card-num">02</div>
+            <div class="pipeline-card-icon">👁️</div>
+            <h3 class="pipeline-card-title">OCR Processing</h3>
+            <p class="pipeline-card-desc">Image deskewing, bilateral filtering, and adaptive CLAHE feed our Hybrid OCR engine.</p>
+        </div>
+
+        <!-- Stage 3 -->
+        <div class="pipeline-card">
+            <div class="pipeline-card-num">03</div>
+            <div class="pipeline-card-icon">🧠</div>
+            <h3 class="pipeline-card-title">NLP Analysis</h3>
+            <p class="pipeline-card-desc">Text cleaning preserves academic terms while extracting keyword collocations and TF-IDF vectors.</p>
+        </div>
+
+        <!-- Stage 4 -->
+        <div class="pipeline-card">
+            <div class="pipeline-card-num">04</div>
+            <div class="pipeline-card-icon">🌐</div>
+            <h3 class="pipeline-card-title">Semantic Similarity</h3>
+            <p class="pipeline-card-desc">Generates 384-dimensional dense vector embeddings comparing student answers to benchmark model answers.</p>
+        </div>
+
+        <!-- Stage 5 -->
+        <div class="pipeline-card">
+            <div class="pipeline-card-num">05</div>
+            <div class="pipeline-card-icon">📊</div>
+            <h3 class="pipeline-card-title">Feature Extraction</h3>
+            <p class="pipeline-card-desc">Centralizes semantic similarity, keyword coverage, concept completeness, relevance, and OCR confidence.</p>
+        </div>
+
+        <!-- Stage 6 -->
+        <div class="pipeline-card">
+            <div class="pipeline-card-num">06</div>
+            <div class="pipeline-card-icon">🌲</div>
+            <h3 class="pipeline-card-title">Ensemble Regression</h3>
+            <p class="pipeline-card-desc">Machine learning regression trees predict student scores based on calibrated multi-signal evaluation features.</p>
+        </div>
+
+        <!-- Stage 7 -->
+        <div class="pipeline-card">
+            <div class="pipeline-card-num">07</div>
+            <div class="pipeline-card-icon">🎯</div>
+            <h3 class="pipeline-card-title">Score Prediction</h3>
+            <p class="pipeline-card-desc">Computes scaled total marks and assigns standard university letter grades from A+ down to F.</p>
+        </div>
+
+        <!-- Stage 8 -->
+        <div class="pipeline-card">
+            <div class="pipeline-card-num">08</div>
+            <div class="pipeline-card-icon">💬</div>
+            <h3 class="pipeline-card-title">Feedback Generation</h3>
+            <p class="pipeline-card-desc">Synthesizes concise, 1–1.5 line student-specific feedback highlighting strengths and missing concepts.</p>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     4. KEY FEATURES SECTION
+     ========================================================= -->
+<section class="section-container" id="features">
+    <div class="section-header">
+        <div class="hero-pill" style="margin-bottom: 0.5rem;">🚀 Capabilities</div>
+        <h2 class="section-title">Powerful Features</h2>
+        <p class="section-subtitle">Cutting-edge features tailored for universities, examiners, and students</p>
+    </div>
+
+    <div class="features-mosaic-grid">
+        <div class="mosaic-card">
+            <div class="mosaic-icon">📄</div>
+            <h3 class="mosaic-title">Digital Answer Evaluation</h3>
+            <p class="mosaic-desc">Direct text extraction for digital/typed answer sheet PDFs without unnecessary OCR overhead.</p>
+        </div>
+
+        <div class="mosaic-card">
+            <div class="mosaic-icon">✍️</div>
+            <h3 class="mosaic-title">Handwritten Answer Evaluation</h3>
+            <p class="mosaic-desc">Renders scanned pages at 300 DPI for robust computer vision preprocessing and OCR extraction.</p>
+        </div>
+
+        <div class="mosaic-card">
+            <div class="mosaic-icon">🔍</div>
+            <h3 class="mosaic-title">Hybrid OCR Engine</h3>
+            <p class="mosaic-desc">Combines multi-engine recognition with adaptive illumination balancing and stroke preservation.</p>
+        </div>
+
+        <div class="mosaic-card">
+            <div class="mosaic-icon">🔬</div>
+            <h3 class="mosaic-title">NLP Concept Analysis</h3>
+            <p class="mosaic-desc">Extracts academic keywords, n-gram concepts, and computes term completeness ratios.</p>
+        </div>
+
+        <div class="mosaic-card">
+            <div class="mosaic-icon">🌐</div>
+            <h3 class="mosaic-title">Semantic Understanding</h3>
+            <p class="mosaic-desc">Dense vector embedding models calculate conceptual similarity even when students use alternative phrasing.</p>
+        </div>
+
+        <div class="mosaic-card">
+            <div class="mosaic-icon">🌲</div>
+            <h3 class="mosaic-title">Machine Learning Scoring</h3>
+            <p class="mosaic-desc">Trained ensemble regressor predicts fair, consistent, and calibrated marks.</p>
+        </div>
+
+        <div class="mosaic-card">
+            <div class="mosaic-icon">💬</div>
+            <h3 class="mosaic-title">Intelligent Local Feedback</h3>
+            <p class="mosaic-desc">Generates concise, student-specific feedback identifying covered topics and improvement areas.</p>
+        </div>
+
+        <div class="mosaic-card">
+            <div class="mosaic-icon">🛡️</div>
+            <h3 class="mosaic-title">Secure Student Results</h3>
+            <p class="mosaic-desc">Students access verified evaluation transcripts using USN, subject, and server-side CAPTCHA.</p>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     5. TEACHER & STUDENT DUAL WORKFLOWS SECTION
+     ========================================================= -->
+<section class="section-container" id="portals">
+    <div class="section-header">
+        <div class="hero-pill" style="margin-bottom: 0.5rem;">👥 User Workflows</div>
+        <h2 class="section-title">Designed for Teachers & Students</h2>
+        <p class="section-subtitle">Intuitive, dedicated portals for seamless examination management and result verification</p>
+    </div>
+
+    <div class="workflows-dual-grid">
+        <!-- Teacher Workflow Card -->
+        <div class="workflow-card workflow-teacher">
+            <div class="workflow-card-header">
+                <div class="workflow-badge">Educator Workspace</div>
+                <div class="workflow-icon">👨‍🏫</div>
+                <h3 class="workflow-title">For Teachers</h3>
+                <p class="workflow-desc">Manage benchmark papers, bulk upload student submissions, and run automated evaluation.</p>
+            </div>
+
+            <div class="workflow-steps-list">
+                <div class="wf-step-item">
+                    <span class="wf-step-bullet">1</span>
+                    <div><strong>Upload Question Paper</strong> (Single PDF)</div>
+                </div>
+                <div class="wf-step-item">
+                    <span class="wf-step-bullet">2</span>
+                    <div><strong>Upload Model Answer Paper</strong> (Single PDF Benchmark)</div>
+                </div>
+                <div class="wf-step-item">
+                    <span class="wf-step-bullet">3</span>
+                    <div><strong>Bulk Upload Student Scripts</strong> (Multiple PDFs at once)</div>
+                </div>
+                <div class="wf-step-item">
+                    <span class="wf-step-bullet">4</span>
+                    <div><strong>Automated Batch Evaluation</strong> (End-to-End Pipeline)</div>
+                </div>
+                <div class="wf-step-item">
+                    <span class="wf-step-bullet">5</span>
+                    <div><strong>Review Analytics</strong> (Scores, Grades & Targeted Feedback)</div>
+                </div>
+            </div>
+
+            <div class="workflow-cta">
+                {% if session.get('user_id') and session.get('role') == 'teacher' %}
+                    <a href="{{ url_for('teacher.dashboard') }}" class="btn-primary btn-block">Access Teacher Dashboard</a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn-primary btn-block">Teacher Sign In</a>
+                    <a href="{{ url_for('auth.register') }}" class="btn-secondary btn-block" style="margin-top: 0.5rem;">New Teacher Registration</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Student Workflow Card -->
+        <div class="workflow-card workflow-student">
+            <div class="workflow-card-header">
+                <div class="workflow-badge student-badge">Learner Workspace</div>
+                <div class="workflow-icon">🎓</div>
+                <h3 class="workflow-title">For Students</h3>
+                <p class="workflow-desc">Fast, transparent, and secure access to your evaluated answer sheet transcripts.</p>
+            </div>
+
+            <div class="workflow-steps-list">
+                <div class="wf-step-item">
+                    <span class="wf-step-bullet">1</span>
+                    <div><strong>Enter University Seat Number</strong> (e.g. 1MS21CS045)</div>
+                </div>
+                <div class="wf-step-item">
+                    <span class="wf-step-bullet">2</span>
+                    <div><strong>Enter Subject Name</strong> (e.g. Computer Networks)</div>
+                </div>
+                <div class="wf-step-item">
+                    <span class="wf-step-bullet">3</span>
+                    <div><strong>Verify Server-Side CAPTCHA</strong> (Security Protection)</div>
+                </div>
+                <div class="wf-step-item">
+                    <span class="wf-step-bullet">4</span>
+                    <div><strong>View Official Transcript</strong> (Total Marks & Letter Grade)</div>
+                </div>
+                <div class="wf-step-item">
+                    <span class="wf-step-bullet">5</span>
+                    <div><strong>Read Constructive Feedback</strong> (Actionable Revision Points)</div>
+                </div>
+            </div>
+
+            <div class="workflow-cta">
+                <a href="{{ url_for('student.lookup') }}" class="btn-primary btn-block">
+                    🎓 Student Portal (Verify Result)
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     6. PROCESSING STATUS & STAGE DEMONSTRATION SECTION
+     ========================================================= -->
+<section class="section-container" style="background: var(--white); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 3rem 2rem;">
+    <div class="section-header" style="margin-top: 0;">
+        <div class="hero-pill" style="margin-bottom: 0.5rem;">📊 Real-Time Status Engine</div>
+        <h2 class="section-title">Evaluation Status & Progress Architecture</h2>
+        <p class="section-subtitle">Visual demonstration of the multi-state processing pipeline</p>
+    </div>
+
+    <!-- Status Badges Showcase -->
+    <div class="status-showcase-grid">
+        <div class="status-box status-box-queued">
+            <span class="badge badge-queued">QUEUED</span>
+            <h4>Pending Ingestion</h4>
+            <p>Uploaded scripts awaiting pipeline trigger.</p>
+        </div>
+        <div class="status-box status-box-processing">
+            <span class="badge badge-processing">PROCESSING</span>
+            <h4>Active Analysis</h4>
+            <p>OCR, NLP concept matching & SBERT inference.</p>
+        </div>
+        <div class="status-box status-box-completed">
+            <span class="badge badge-completed">COMPLETED</span>
+            <h4>Evaluated & Verified</h4>
+            <p>Scores predicted, grades assigned, feedback ready.</p>
+        </div>
+        <div class="status-box status-box-failed">
+            <span class="badge badge-failed">FAILED</span>
+            <h4>Fault Isolated</h4>
+            <p>Error logged without interrupting batch run.</p>
+        </div>
+    </div>
+
+    <!-- Stage Flow Diagram -->
+    <div class="stage-flow-wrap">
+        <div class="stage-flow-title">Pipeline Stage Progression</div>
+        <div class="stage-flow-steps">
+            <span class="stage-pill">EXTRACTING</span>
+            <span class="flow-arrow">→</span>
+            <span class="stage-pill">ANALYZING</span>
+            <span class="flow-arrow">→</span>
+            <span class="stage-pill">FEATURE EXTRACTION</span>
+            <span class="flow-arrow">→</span>
+            <span class="stage-pill">SEMANTIC SIMILARITY</span>
+            <span class="flow-arrow">→</span>
+            <span class="stage-pill">SCORES GENERATING</span>
+            <span class="flow-arrow">→</span>
+            <span class="stage-pill">FEEDBACK GENERATING</span>
+            <span class="flow-arrow">→</span>
+            <span class="stage-pill active-pill">COMPLETED</span>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     7. SAMPLE EVALUATION RESULT TRANSCRIPT PREVIEW
+     ========================================================= -->
+<section class="section-container">
+    <div class="section-header">
+        <div class="hero-pill" style="margin-bottom: 0.5rem;">📜 Demonstration Preview</div>
+        <h2 class="section-title">Sample Evaluation Result</h2>
+        <p class="section-subtitle">How finalized transcripts appear to students upon verification</p>
+    </div>
+
+    <div class="sample-result-preview-card">
+        <div class="result-header">
+            <div>
+                <div class="hero-pill" style="margin-bottom: 0.5rem;">📜 Verified Evaluation Transcript</div>
+                <h3 class="result-title" style="font-size: 1.85rem;">Keerthana G V</h3>
+                <div class="result-meta">
+                    <span>USN: <strong>1MS21CS045</strong></span>
+                    <span>•</span>
+                    <span>Subject: <strong>Computer Networks & Distributed Systems</strong></span>
+                </div>
+            </div>
+            <div class="result-badge-wrap">
+                <div class="grade-circle">
+                    <span class="grade-letter">A</span>
+                    <span class="grade-caption">Grade</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-stats-grid">
+            <div class="result-stat-box">
+                <span class="result-stat-label">Total Marks Awarded</span>
+                <div class="result-stat-val">
+                    <span class="score-highlight">8.5</span>
+                    <span class="max-score">/ 10.0</span>
+                </div>
+            </div>
+
+            <div class="result-stat-box">
+                <span class="result-stat-label">Letter Grade</span>
+                <div class="result-stat-val" style="color: var(--primary);">
+                    A (Excellent)
+                </div>
+            </div>
+
+            <div class="result-stat-box">
+                <span class="result-stat-label">Verification Status</span>
+                <div class="result-stat-val">
+                    <span class="badge badge-completed">Verified</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="feedback-container" style="margin-bottom: 1.5rem;">
+            <div class="feedback-header">
+                <span class="feedback-icon">💬</span>
+                <h3>Intelligent Evaluation Feedback</h3>
+            </div>
+            <p class="feedback-body">
+                "Strong understanding of the core concepts with accurate coverage of OSI layers and TCP/IP protocols; elaborate further on transport flow control for maximum marks."
+            </p>
+        </div>
+
+        <div style="text-align: center; margin-top: 1rem;">
+            <a href="{{ url_for('student.lookup') }}" class="btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.75rem;">
+                <span>✅ Verify Your Answer Sheet Result</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     8. CALL TO ACTION SECTION
+     ========================================================= -->
+<section class="home-cta-banner">
+    <div class="cta-inner">
+        <h2 class="cta-title">Ready to Experience Intelligent Answer Evaluation?</h2>
+        <p class="cta-subtitle">
+            Empower your institution with fast, transparent, and multi-stage automated answer sheet assessment.
+        </p>
+        <div class="hero-actions" style="margin-top: 1.75rem;">
+            {% if session.get('user_id') and session.get('role') == 'teacher' %}
+                <a href="{{ url_for('teacher.dashboard') }}" class="btn-primary btn-cta-light">
+                    Access Teacher Dashboard
+                </a>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}" class="btn-primary btn-cta-light">
+                    Teacher Portal
+                </a>
+            {% endif %}
+            <a href="{{ url_for('student.lookup') }}" class="btn-secondary btn-cta-outline">
+                Student Portal
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

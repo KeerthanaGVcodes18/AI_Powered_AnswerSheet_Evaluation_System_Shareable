@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Student Portal - AI Powered Automated AnswerSheet Evaluation System{% endblock %}
+
+{% block content %}
+<div class="auth-container" style="max-width: 520px;">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-icon">🎓</div>
+            <h2 class="auth-title">Student Portal</h2>
+            <p class="auth-subtitle">Result Verification: Enter your University Seat Number (USN) and Subject to view
+                evaluated scores</p>
+        </div>
+
+        <form action="{{ url_for('student.lookup') }}" method="POST" class="auth-form">
+            <div class="form-group">
+                <label for="usn" class="form-label">University Seat Number (USN)</label>
+                <input type="text" id="usn" name="usn" class="form-input" placeholder="e.g. 1MS21CS001"
+                    value="{{ usn or '' }}" required autofocus style="text-transform: uppercase;">
+            </div>
+
+            <div class="form-group">
+                <label for="subject" class="form-label">Examination Subject</label>
+                <input type="text" id="subject" name="subject" class="form-input" placeholder="e.g. Computer Networks"
+                    value="{{ subject or '' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Security Verification (CAPTCHA)</label>
+                <div class="captcha-box">
+                    <img src="{{ captcha_img }}" alt="Server-Side CAPTCHA" class="captcha-image">
+                    <a href="{{ url_for('student.lookup', usn=usn, subject=subject) }}" class="btn-secondary"
+                        style="font-size: 0.8rem; padding: 0.4rem 0.75rem;">
+                        🔄 Refresh
+                    </a>
+                </div>
+                <input type="text" id="captcha" name="captcha" class="form-input" placeholder="Enter CAPTCHA"
+                    maxlength="6" required
+                    style="text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; text-align: center; margin-top: 0.5rem;">
+            </div>
+
+            <button type="submit" class="btn-primary btn-block" style="margin-top: 0.5rem;">
+                🔍 View Evaluation Result
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Need assistance or have an inquiry? <a href="{{ url_for('support') }}">Read the Student Guide</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

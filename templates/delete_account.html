@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Account - AI AnswerSheet Evaluation System{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card" style="border-color: var(--status-failed-border);">
+        <div class="auth-header">
+            <div class="auth-icon" style="color: var(--status-failed);">⚠️</div>
+            <h1 class="auth-title" style="color: var(--status-failed) !important;">Delete Account</h1>
+            <p class="auth-subtitle">Permanent removal of your educator profile and examination data</p>
+        </div>
+
+        <div class="alert alert-danger" style="margin-bottom: 1.5rem; font-size: 0.875rem;">
+            <span class="alert-icon">⚠️</span>
+            <span>Warning: This action is irreversible. All uploaded benchmark documents linked to your account will be removed.</span>
+        </div>
+
+        <form action="{{ url_for('auth.delete_account') }}" method="POST" class="auth-form">
+            <div class="form-group">
+                <label for="email" class="form-label">Registered Account Email</label>
+                <input type="email" id="email" name="email" class="form-input" 
+                       value="{{ email or '' }}" {% if is_logged_in and email %}readonly style="opacity: 0.85;"{% endif %} required placeholder="teacher@university.edu">
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">Current Password</label>
+                <input type="password" id="password" name="password" class="form-input" 
+                       required placeholder="Enter your current password">
+            </div>
+
+            <div class="form-group">
+                <label for="confirmation_text" class="form-label">
+                    Type <strong>DELETE</strong> in uppercase to confirm:
+                </label>
+                <input type="text" id="confirmation_text" name="confirmation_text" class="form-input" 
+                       required placeholder="DELETE" autocomplete="off">
+            </div>
+
+            <button type="submit" class="btn-danger btn-block" style="padding: 0.85rem; font-weight: 700; margin-top: 0.5rem;">
+                🗑️ Permanently Delete My Account
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <a href="{{ url_for('settings') }}" style="color: var(--primary);">← Cancel & Return to Settings</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

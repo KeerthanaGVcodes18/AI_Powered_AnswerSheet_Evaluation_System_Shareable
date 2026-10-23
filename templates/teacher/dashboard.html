@@ -1,0 +1,494 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Dashboard - AI Powered Automated AnswerSheet Evaluation System{% endblock %}
+
+{% block meta_refresh %}
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Header -->
+    <div class="dashboard-header">
+        <div>
+            <div class="hero-pill">👨‍🏫 Educator Workspace</div>
+            <h1 class="dashboard-title">Teacher Dashboard</h1>
+            <p class="dashboard-subtitle">Manage examination papers, upload student answer sheets in bulk, and run automated evaluation.</p>
+        </div>
+        
+        <!-- Subject Selection Form -->
+        <form method="GET" action="{{ url_for('teacher.dashboard') }}" class="subject-filter-form">
+            <label for="subject_select" class="form-label" style="font-size: 0.8rem; text-transform: uppercase; font-weight: 700;">Enter Subject</label>
+            <div style="display: flex; gap: 0.5rem;">
+                <input type="text" id="subject_select" name="subject" value="{{ subject or '' }}" placeholder="e.g. Data Structures" class="form-input" style="padding: 0.5rem 0.75rem; font-size: 0.9rem; min-width: 240px;">
+                <button type="submit" class="btn-primary" style="padding: 0.5rem 1rem; font-size: 0.875rem;">Set Subject</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Metric Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-num" id="stat-total">{{ total_scripts }}</div>
+            <div class="stat-label">Total Student Scripts</div>
+        </div>
+        <div class="stat-card stat-queued">
+            <div class="stat-num" id="stat-queued" style="color: var(--status-queued);">{{ queued_count }}</div>
+            <div class="stat-label">Queued</div>
+        </div>
+        <div class="stat-card stat-processing">
+            <div class="stat-num" id="stat-processing" style="color: var(--status-processing);">{{ processing_count }}</div>
+            <div class="stat-label">Processing</div>
+        </div>
+        <div class="stat-card stat-completed">
+            <div class="stat-num" id="stat-completed" style="color: var(--status-completed);">{{ completed_count }}</div>
+            <div class="stat-label">Completed</div>
+        </div>
+        <div class="stat-card stat-failed">
+            <div class="stat-num" id="stat-failed" style="color: var(--status-failed);">{{ failed_count }}</div>
+            <div class="stat-label">Failed</div>
+        </div>
+    </div>
+
+    <!-- Answer Sheet Evaluation Upload Panel -->
+    <div class="upload-panel-container">
+        <div class="upload-panel-header" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <div class="upload-panel-badge">📤 Answer Sheet Evaluation Upload Panel</div>
+                <h2 class="upload-panel-title">Upload Examination Papers & Student Scripts</h2>
+                <p class="upload-panel-desc">
+                    {% if subject %}
+                        Configure benchmark papers and upload student submissions for <strong style="color: var(--primary);">{{ subject }}</strong>
+                    {% else %}
+                        Set active subject below or in the filter bar to manage examination papers.
+                    {% endif %}
+                </p>
+            </div>
+            {% if subject %}
+                <div class="active-subject-pill">
+                    <span class="active-subject-text">📌 Subject: {{ subject }}</span>
+                    <a href="{{ url_for('teacher.dashboard') }}" class="active-subject-link">Change</a>
+                </div>
+            {% else %}
+                <form method="GET" action="{{ url_for('teacher.dashboard') }}" style="display: flex; gap: 0.5rem; align-items: center;">
+                    <input type="text" name="subject" value="" placeholder="Enter Subject (e.g. Data Structures)" class="form-input" style="padding: 0.45rem 0.75rem; font-size: 0.85rem; width: 220px;" required>
+                    <button type="submit" class="btn-secondary" style="padding: 0.45rem 0.85rem; font-size: 0.85rem;">Set Subject</button>
+                </form>
+            {% endif %}
+        </div>
+
+        <div class="upload-panel-grid">
+            <!-- 1. Question Paper Card -->
+            <div class="upload-card">
+                <div class="upload-card-header">
+                    <span class="upload-card-icon">📄</span>
+                    <div>
+                        <h3 class="upload-card-title">Question Paper</h3>
+                        <span class="upload-card-badge">Single PDF • Question Prompt</span>
+                    </div>
+                </div>
+
+                <div class="upload-card-status">
+                    {% if question_paper %}
+                        <div class="file-status-box file-status-success">
+                            <span class="file-icon" style="font-weight: bold; font-size: 1.1rem;">✓</span>
+                            <div class="file-details">
+                                <span class="file-name">{{ question_paper.filename }}</span>
+                                <span class="file-meta">Uploaded: {{ question_paper.uploaded_at }}</span>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="file-status-box file-status-pending">
+                            <span class="file-icon">⚠️</span>
+                            <div class="file-details">
+                                <span class="file-name">No Question Paper Uploaded</span>
+                                <span class="file-meta">Required for contextual relevance scoring</span>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <form action="{{ url_for('teacher.upload_question_paper') }}" method="POST" enctype="multipart/form-data" class="upload-card-form">
+                    <input type="hidden" name="subject" value="{{ subject or '' }}">
+                    <input type="file" name="question_paper" accept=".pdf" class="custom-file-input" required>
+                    <button type="submit" class="btn-upload btn-upload-primary">
+                        <span>Upload Question Paper</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- 2. Model Answer Paper Card -->
+            <div class="upload-card">
+                <div class="upload-card-header">
+                    <span class="upload-card-icon">📝</span>
+                    <div>
+                        <h3 class="upload-card-title">Model Answer Paper</h3>
+                        <span class="upload-card-badge">Single PDF • Evaluation Benchmark</span>
+                    </div>
+                </div>
+
+                <div class="upload-card-status">
+                    {% if model_paper %}
+                        <div class="file-status-box file-status-success">
+                            <span class="file-icon" style="font-weight: bold; font-size: 1.1rem;">✓</span>
+                            <div class="file-details">
+                                <span class="file-name">{{ model_paper.filename }}</span>
+                                <span class="file-meta">Uploaded: {{ model_paper.uploaded_at }}</span>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="file-status-box file-status-pending">
+                            <span class="file-icon">⚠️</span>
+                            <div class="file-details">
+                                <span class="file-name">No Model Paper Uploaded</span>
+                                <span class="file-meta">Required for SBERT and NLP keyword coverage</span>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <form action="{{ url_for('teacher.upload_model_paper') }}" method="POST" enctype="multipart/form-data" class="upload-card-form">
+                    <input type="hidden" name="subject" value="{{ subject or '' }}">
+                    <input type="file" name="model_paper" accept=".pdf" class="custom-file-input" required>
+                    <button type="submit" class="btn-upload btn-upload-primary">
+                        <span>Upload Model Answer</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- 3. Student Answer Scripts (Bulk Upload) -->
+            <div class="upload-card upload-card-full">
+                <div class="upload-card-header">
+                    <span class="upload-card-icon">📚</span>
+                    <div>
+                        <h3 class="upload-card-title">Bulk Student Answer Scripts</h3>
+                        <span class="upload-card-badge bulk-badge">Multiple PDFs • Auto USN Parsing</span>
+                    </div>
+                </div>
+
+                <form action="{{ url_for('teacher.upload_student_scripts') }}" method="POST" enctype="multipart/form-data" class="upload-card-form">
+                    <input type="hidden" name="subject" value="{{ subject or '' }}">
+
+                    <div class="bulk-dropzone" style="padding: 1.25rem 1rem;">
+                        <div class="dropzone-icon" style="font-size: 1.75rem;">📁</div>
+                        <p class="dropzone-title" style="font-size: 0.95rem;">Select Student Answer Sheet PDFs</p>
+                        <p class="dropzone-sub" style="font-size: 0.75rem;">
+                            Auto-detects USN from file names (e.g. <code>1BC21CS001.pdf</code>, <code>1BC21CS001_Rahul.pdf</code>) or cover sheet.
+                        </p>
+                        <input type="file" name="student_scripts" accept=".pdf" multiple class="custom-file-input-bulk" required>
+                    </div>
+
+
+
+                    <button type="submit" class="btn-upload btn-upload-accent" style="margin-top: 0.5rem;">
+                        <span>📤 Upload & Process Bulk Scripts</span>
+                    </button>
+                </form>
+            </div>
+
+
+        </div>
+    </div>
+
+    <!-- Queued Scripts Action Alert Banner -->
+    {% if queued_count > 0 %}
+    <div class="alert alert-info" style="display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 1.75rem; margin: 2rem 0; border-radius: var(--radius-md); flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <strong style="font-size: 1.05rem; display: block; margin-bottom: 0.25rem;">
+                ⚡ {{ queued_count }} Answer Script(s) Uploaded & Ready for Evaluation
+            </strong>
+            <p style="font-size: 0.875rem; margin: 0;">
+                Click "Evaluate Now" to run SBERT semantic matching, feature extraction, and feedback generation.
+            </p>
+        </div>
+        <form action="{{ url_for('teacher.run_batch_evaluation') }}" method="POST" style="margin: 0;">
+            <input type="hidden" name="subject" value="{{ subject or '' }}">
+            <input type="hidden" name="maximum_marks" value="{{ maximum_marks or 10.0 }}">
+            <button type="submit" class="btn-primary" style="padding: 0.65rem 1.5rem; font-weight: 800; background: linear-gradient(135deg, #2563eb, #1d4ed8); white-space: nowrap; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);">
+                ⚡ Evaluate {{ queued_count }} Script(s) Now
+            </button>
+        </form>
+    </div>
+    {% endif %}
+
+    <!-- Batch Evaluation Trigger Banner -->
+    <div class="cta-banner" style="margin: 2.5rem 0 2rem; text-align: left; padding: 2rem 2.25rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+            <div>
+                <h2 style="font-size: 1.5rem; margin-bottom: 0.35rem;">⚡ Automated Evaluation Pipeline</h2>
+                <p style="color: #cbd5e1; font-size: 0.95rem;">
+                    Run end-to-end pipeline: PDF Ingestion → Hybrid OCR → NLP & SBERT → Random Forest → Feedback.
+                </p>
+            </div>
+            <form action="{{ url_for('teacher.run_batch_evaluation') }}" method="POST" style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                <div style="display: flex; flex-direction: column;">
+                    <label style="font-size: 0.75rem; color: #94a3b8; text-transform: uppercase;">Subject</label>
+                    <input type="text" name="subject" value="{{ subject or '' }}" placeholder="e.g. Data Structures" class="form-input" style="width: 170px; padding: 0.5rem; font-size: 0.9rem;" required>
+                </div>
+                <div style="display: flex; flex-direction: column;">
+                    <label style="font-size: 0.75rem; color: #94a3b8; text-transform: uppercase;">Max Marks</label>
+                    <input type="number" name="maximum_marks" value="{{ maximum_marks or 10.0 }}" step="1.0" min="1.0" max="1000.0" class="form-input" style="width: 100px; padding: 0.5rem; font-size: 0.9rem;" required>
+                </div>
+                <button type="submit" class="btn-primary" style="align-self: flex-end; padding: 0.65rem 1.5rem; background: linear-gradient(135deg, #3b82f6, #2563eb);">
+                    ⚡ Evaluate Queued Scripts
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Uploaded Answer Scripts & Results Table -->
+    <div class="section-header" style="text-align: left; margin: 2rem 0 1.25rem; display: flex; justify-content: space-between; align-items: flex-end;">
+        <div>
+            <h2 class="section-title" style="font-size: 1.4rem;">Uploaded Answer Scripts & Results</h2>
+            <p class="section-subtitle">Submissions and evaluation transcript records for <strong>{{ subject if subject else 'all active submissions' }}</strong></p>
+        </div>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+            {% if total_scripts > 0 %}
+            <form action="{{ url_for('teacher.clear_all_scripts') }}" method="POST" onsubmit="return confirm('Are you sure you want to clear all student scripts and test evaluation records?');" style="margin: 0;">
+                <input type="hidden" name="subject" value="{{ subject or '' }}">
+                <button type="submit" class="btn-danger" style="font-size: 0.85rem; padding: 0.4rem 0.9rem; border-radius: var(--radius-sm); font-weight: 600; text-decoration: none; border: none; cursor: pointer;">
+                    🗑️ Clear All Test Cases
+                </button>
+            </form>
+            {% endif %}
+            <a href="{{ url_for('teacher.dashboard', subject=subject) }}" class="btn-secondary" style="font-size: 0.85rem; padding: 0.4rem 0.9rem;">
+                🔄 Refresh Records
+            </a>
+        </div>
+    </div>
+
+    <div class="table-card">
+        {% if student_scripts %}
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Student Name & File</th>
+                        <th>University Seat No (USN)</th>
+                        <th>Status</th>
+                        <th>Score</th>
+                        <th>Grade</th>
+                        <th>Feedback / Message</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for script in student_scripts %}
+                        <tr id="script-row-{{ script.id }}">
+                            <td>{{ loop.index }}</td>
+                            <td>
+                                <strong style="color: var(--primary); font-size: 0.95rem;">{{ script.student_name }}</strong>
+                                <br>
+                                <span class="filename-text" style="font-size: 0.775rem; color: var(--text-muted);">📄 {{ script.filename }}</span>
+                            </td>
+                            <td>
+                                <code class="usn-tag" style="font-size: 0.85rem; padding: 0.25rem 0.6rem; font-weight: 700; letter-spacing: 0.04em;">
+                                    {{ script.usn }}
+                                </code>
+                            </td>
+                            <td class="col-status">
+                                {% if script.status == 'QUEUED' %}
+                                    <span class="badge badge-queued">QUEUED</span>
+                                {% elif script.status == 'PROCESSING' %}
+                                    <span class="badge badge-processing" style="animation: pulse 1.5s infinite; font-weight: 800;">
+                                        {% if script.current_stage and script.current_stage != 'PROCESSING' %}
+                                            ⚡ {{ script.current_stage }}
+                                        {% else %}
+                                            ⚡ PROCESSING
+                                        {% endif %}
+                                    </span>
+                                {% elif script.status == 'COMPLETED' %}
+                                    <span class="badge badge-completed">COMPLETED</span>
+                                {% elif script.status == 'FAILED' %}
+                                    <span class="badge badge-failed">FAILED</span>
+                                {% else %}
+                                    <span class="badge">{{ script.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="col-score">
+                                {% if script.score is not none %}
+                                    <strong style="color: var(--primary); font-size: 1.1rem;">{{ script.score }}</strong>
+                                    <span style="color: var(--text-muted); font-size: 0.8rem;">/ {{ script.maximum_marks or 10.0 }}</span>
+                                {% else %}
+                                    <span style="color: var(--text-muted);">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="col-grade">
+                                {% if script.grade %}
+                                    <span class="badge" style="background: var(--status-processing-bg); color: var(--status-processing); font-weight: 800; font-size: 0.9rem;">{{ script.grade }}</span>
+                                {% else %}
+                                    <span style="color: var(--text-muted);">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="col-feedback" style="max-width: 360px; font-size: 0.825rem;">
+                                {% if script.status == 'COMPLETED' and script.feedback %}
+                                    <div style="color: var(--text-main); white-space: pre-line; line-height: 1.45;">{{ script.feedback }}</div>
+                                {% elif script.status == 'FAILED' %}
+                                    <span style="color: var(--status-failed);">⚠️ {{ script.error_message or 'Processing error' }}</span>
+                                {% elif script.status == 'PROCESSING' %}
+                                    <span style="color: var(--primary); font-weight: 600; animation: pulse 1.5s infinite;">⚡ Running stage: {{ script.current_stage or 'Processing' }}...</span>
+                                {% else %}
+                                    <span style="color: var(--text-muted); font-style: italic;">Awaiting evaluation...</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap;">
+                                    <form action="{{ url_for('teacher.run_single_evaluation', script_id=script.id) }}" method="POST" style="margin: 0;">
+                                        <input type="hidden" name="subject" value="{{ subject }}">
+                                        <input type="hidden" name="maximum_marks" value="{{ maximum_marks or 10.0 }}">
+                                        <button type="submit" class="btn-secondary" style="padding: 0.3rem 0.65rem; font-size: 0.775rem; white-space: nowrap;">
+                                            ⚡ {% if script.status == 'COMPLETED' %}Re-evaluate{% else %}Evaluate{% endif %}
+                                        </button>
+                                    </form>
+
+                                    <!-- Quick Edit USN & Name Details -->
+                                    <details style="display: inline-block; position: relative;">
+                                        <summary class="btn-secondary" style="padding: 0.3rem 0.55rem; font-size: 0.775rem; cursor: pointer; list-style: none;">
+                                            ✏️ Edit
+                                        </summary>
+                                        <div style="position: absolute; right: 0; z-index: 50; background: var(--white); border: 1px solid var(--border-color); padding: 1rem; border-radius: 8px; box-shadow: var(--shadow-lg); width: 260px; margin-top: 0.35rem; text-align: left;">
+                                            <form action="{{ url_for('teacher.edit_student_info', script_id=script.id) }}" method="POST">
+                                                <input type="hidden" name="subject" value="{{ subject }}">
+                                                <div class="form-group" style="margin-bottom: 0.45rem;">
+                                                    <label class="form-label" style="font-size: 0.725rem; text-transform: uppercase;">Student USN</label>
+                                                    <input type="text" name="usn" value="{{ script.usn }}" class="form-input" style="padding: 0.35rem 0.5rem; font-size: 0.85rem;" required>
+                                                </div>
+                                                <div class="form-group" style="margin-bottom: 0.65rem;">
+                                                    <label class="form-label" style="font-size: 0.725rem; text-transform: uppercase;">Student Name</label>
+                                                    <input type="text" name="student_name" value="{{ script.student_name }}" class="form-input" style="padding: 0.35rem 0.5rem; font-size: 0.85rem;" required>
+                                                </div>
+                                                <button type="submit" class="btn-primary" style="width: 100%; padding: 0.4rem; font-size: 0.8rem;">
+                                                    Save Changes
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </details>
+
+                                    <!-- Delete Script -->
+                                    <form action="{{ url_for('teacher.delete_script', script_id=script.id) }}" method="POST" style="margin: 0;" onsubmit="return confirm('Remove this student answer script?');">
+                                        <input type="hidden" name="subject" value="{{ subject }}">
+                                        <button type="submit" class="btn-secondary btn-danger-sm" style="padding: 0.3rem 0.55rem; font-size: 0.775rem;">
+                                            🗑️
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📁</div>
+                <h3>No Student Answer Sheets Uploaded Yet</h3>
+                <p>Use the <strong>Answer Sheet Evaluation Upload Panel</strong> above to upload student answer sheets for <strong>{{ subject if subject else 'your subject' }}</strong>.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Smooth Live Polling JavaScript -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var subject = "{{ subject or '' }}";
+    var pollInterval = 1200; // Poll every 1.2s for live real-time updates
+    var isPolling = false;
+
+    function pollStatus() {
+        if (isPolling) return;
+        isPolling = true;
+
+        fetch("/teacher/api/status?subject=" + encodeURIComponent(subject))
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                isPolling = false;
+                if (!data.success) return;
+
+                // Update metric counters smoothly in DOM
+                var totalEl = document.getElementById('stat-total');
+                var queuedEl = document.getElementById('stat-queued');
+                var procEl = document.getElementById('stat-processing');
+                var compEl = document.getElementById('stat-completed');
+                var failEl = document.getElementById('stat-failed');
+
+                if (totalEl) totalEl.textContent = data.total_scripts;
+                if (queuedEl) queuedEl.textContent = data.queued_count;
+                if (procEl) procEl.textContent = data.processing_count;
+                if (compEl) compEl.textContent = data.completed_count;
+                if (failEl) failEl.textContent = data.failed_count;
+
+                // Update script rows dynamically
+                if (data.scripts && data.scripts.length > 0) {
+                    data.scripts.forEach(function(script) {
+                        var row = document.getElementById('script-row-' + script.id);
+                        if (!row) return;
+
+                        // 1. Status badge column
+                        var statusCell = row.querySelector('.col-status');
+                        if (statusCell) {
+                            if (script.status === 'QUEUED') {
+                                statusCell.innerHTML = '<span class="badge badge-queued">QUEUED</span>';
+                            } else if (script.status === 'PROCESSING') {
+                                var stageText = (script.current_stage && script.current_stage !== 'PROCESSING') ? script.current_stage : 'PROCESSING';
+                                statusCell.innerHTML = '<span class="badge badge-processing" style="animation: pulse 1.5s infinite; font-weight: 800;">⚡ ' + stageText + '</span>';
+                            } else if (script.status === 'COMPLETED') {
+                                statusCell.innerHTML = '<span class="badge badge-completed">COMPLETED</span>';
+                            } else if (script.status === 'FAILED') {
+                                statusCell.innerHTML = '<span class="badge badge-failed">FAILED</span>';
+                            }
+                        }
+
+                        // 2. Score column
+                        var scoreCell = row.querySelector('.col-score');
+                        if (scoreCell) {
+                            if (script.score !== null && script.score !== undefined) {
+                                scoreCell.innerHTML = '<strong style="color: var(--primary); font-size: 1.1rem;">' + script.score + '</strong> <span style="color: var(--text-muted); font-size: 0.8rem;">/ ' + script.maximum_marks + '</span>';
+                            } else {
+                                scoreCell.innerHTML = '<span style="color: var(--text-muted);">-</span>';
+                            }
+                        }
+
+                        // 3. Grade column
+                        var gradeCell = row.querySelector('.col-grade');
+                        if (gradeCell) {
+                            if (script.grade) {
+                                gradeCell.innerHTML = '<span class="badge" style="background: var(--status-processing-bg); color: var(--status-processing); font-weight: 800; font-size: 0.9rem;">' + script.grade + '</span>';
+                            } else {
+                                gradeCell.innerHTML = '<span style="color: var(--text-muted);">-</span>';
+                            }
+                        }
+
+                        // 4. Feedback column
+                        var feedbackCell = row.querySelector('.col-feedback');
+                        if (feedbackCell) {
+                            if (script.status === 'COMPLETED' && script.feedback) {
+                                feedbackCell.innerHTML = '<span style="color: var(--text-main);">' + script.feedback + '</span>';
+                            } else if (script.status === 'FAILED') {
+                                feedbackCell.innerHTML = '<span style="color: var(--status-failed);">⚠️ ' + (script.error_message || 'Processing error') + '</span>';
+                            } else if (script.status === 'PROCESSING') {
+                                var stageMsg = script.current_stage ? script.current_stage : 'Processing...';
+                                feedbackCell.innerHTML = '<span style="color: var(--primary); font-weight: 600; animation: pulse 1.5s infinite;">⚡ Running stage: ' + stageMsg + '...</span>';
+                            } else {
+                                feedbackCell.innerHTML = '<span style="color: var(--text-muted); font-style: italic;">Awaiting evaluation...</span>';
+                            }
+                        }
+                    });
+                }
+
+                // Continue polling if there are queued or processing scripts
+                if (data.queued_count > 0 || data.processing_count > 0) {
+                    setTimeout(pollStatus, pollInterval);
+                } else {
+                    setTimeout(pollStatus, 4000);
+                }
+            })
+            .catch(function(err) {
+                isPolling = false;
+                setTimeout(pollStatus, 3000);
+            });
+    }
+
+    // Start live status poller
+    pollStatus();
+});
+</script>
+{% endblock %}

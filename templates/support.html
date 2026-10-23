@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Support & Help - AI Powered Automated AnswerSheet Evaluation System{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <div class="hero-pill">📖 Help & Technical Documentation</div>
+        <h1 class="page-title">Support & Guidelines</h1>
+        <p class="page-subtitle">
+            Comprehensive user guides, document formatting standards, and troubleshooting procedures.
+        </p>
+    </div>
+
+    <div class="support-grid">
+        <!-- Teacher Workflow Guide -->
+        <div class="support-card">
+            <div class="support-badge">For Teachers</div>
+            <h3>Teacher Workflow Guide</h3>
+            <ol class="guide-list">
+                <li><strong>Account Access:</strong> Register or log into your Teacher account via the Teacher Portal.</li>
+                <li><strong>Upload Question Paper:</strong> Upload the official Question Paper PDF for the examination subject.</li>
+                <li><strong>Upload Model Answer:</strong> Upload the standard Model Answer PDF used as the benchmark for semantic similarity.</li>
+                <li><strong>Bulk Upload Student Scripts:</strong> Select multiple student answer PDFs (e.g. <code>Student_01.pdf</code>, <code>Student_02.pdf</code>).</li>
+                <li><strong>Monitor Pipeline:</strong> Review progress statuses: <code>QUEUED</code> → <code>PROCESSING</code> → <code>COMPLETED</code> / <code>FAILED</code>.</li>
+                <li><strong>Review Results:</strong> Inspect predicted scores, grades, extracted text, and generated feedback for each student.</li>
+            </ol>
+        </div>
+
+        <!-- Student Workflow Guide -->
+        <div class="support-card">
+            <div class="support-badge student-badge">For Students</div>
+            <h3>Student Result Lookup</h3>
+            <ol class="guide-list">
+                <li><strong>Navigate:</strong> Access the Student Result Portal from the home page.</li>
+                <li><strong>Enter USN:</strong> Type your assigned University Seat Number (e.g., <code>1MS21CS001</code>).</li>
+                <li><strong>Specify Subject:</strong> Select or enter the exact subject name corresponding to the examination.</li>
+                <li><strong>Security Verification:</strong> Complete the server-generated alphanumeric CAPTCHA (e.g., <code>A7K2P</code>).</li>
+                <li><strong>View Transcript:</strong> Access your detailed score card, letter grade, and constructive evaluation feedback.</li>
+            </ol>
+        </div>
+    </div>
+
+    <!-- PDF & OCR Requirements -->
+    <div class="section-header" style="margin-top: 3.5rem;">
+        <h2 class="section-title">PDF & OCR Best Practices</h2>
+        <p class="section-subtitle">Follow these guidelines for optimal evaluation accuracy and speed</p>
+    </div>
+
+    <div class="feature-grid">
+        <div class="feature-card">
+            <div class="feature-icon">📑</div>
+            <h3>PDF File Standards</h3>
+            <p>Ensure files have a <code>.pdf</code> extension, are not password-protected, and are under the 32MB upload limit.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">📷</div>
+            <h3>Scanned Resolution</h3>
+            <p>Scan handwritten answer scripts at <strong>300 DPI</strong> with good lighting and high contrast for optimal OCR precision.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">📐</div>
+            <h3>Page Orientation</h3>
+            <p>Ensure pages are right-side up. OpenCV deskewing handles minor tilts, but upside-down pages may degrade OCR accuracy.</p>
+        </div>
+    </div>
+
+    <!-- Troubleshooting FAQs -->
+    <div class="section-header" style="margin-top: 3.5rem;">
+        <h2 class="section-title">Frequently Asked Questions</h2>
+        <p class="section-subtitle">Common questions and resolutions</p>
+    </div>
+
+    <div class="faq-list">
+        <div class="faq-card">
+            <h4 class="faq-question">❓ What happens if a single student PDF fails processing?</h4>
+            <p class="faq-answer">The pipeline isolates each student submission. If a file is unreadable or corrupted, that script is marked as <code>FAILED</code> with a descriptive reason, while the rest of the batch continues processing seamlessly.</p>
+        </div>
+
+        <div class="faq-card">
+            <h4 class="faq-question">❓ Are any student answer sheets sent to external cloud servers?</h4>
+            <p class="faq-answer">No. All OCR, SBERT embedding generation, NLP feature extraction, and scoring occur 100% locally on your machine. No data leaves your local network.</p>
+        </div>
+
+        <div class="faq-card">
+            <h4 class="faq-question">❓ Why is JavaScript disabled on the front-end?</h4>
+            <p class="faq-answer">The platform adheres to a strict server-side rendering architecture with Python Flask, Jinja2, and CSS. This guarantees fast, accessible, secure, and deterministic rendering without client-side script overhead.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

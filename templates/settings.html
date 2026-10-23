@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - AI AnswerSheet Evaluation System{% endblock %}
+
+{% block content %}
+<div class="page-container" style="max-width: 960px;">
+    <div class="page-header">
+        <div class="hero-pill" style="margin-bottom: 0.5rem;">⚙️ Control Center</div>
+        <h1 class="page-title">System & Account Settings</h1>
+        <p class="page-subtitle">Manage interface theme, security credentials, and account lifecycle preferences</p>
+    </div>
+
+    <div class="settings-grid">
+        <!-- 1. Theme Preferences Card -->
+        <div class="settings-card">
+            <div class="settings-card-header">
+                <div class="settings-card-icon">🎨</div>
+                <div>
+                    <h3 class="settings-card-title">Display & Theme Preference</h3>
+                    <p class="settings-card-desc">Choose between high-contrast dark mode and clean daylight theme.</p>
+                </div>
+            </div>
+
+            <div class="settings-card-body">
+                <div class="theme-status-row">
+                    <div class="theme-info-box">
+                        <span class="theme-status-indicator">
+                            {% if session.get('theme') == 'dark' %}🌙 Active Theme: <strong>Dark Mode</strong>{% else %}☀️ Active Theme: <strong>Light Mode</strong>{% endif %}
+                        </span>
+                        <p class="theme-status-desc">
+                            {% if session.get('theme') == 'dark' %}
+                                Optimized for low-light environments with high-contrast typography and deep slate surfaces.
+                            {% else %}
+                                Standard crisp academic light theme with clean borders and blue contrast.
+                            {% endif %}
+                        </p>
+                    </div>
+                    <a href="{{ url_for('toggle_theme', next=request.path) }}" class="btn-primary theme-action-btn js-theme-toggle-btn">
+                        {% if session.get('theme') == 'dark' %}
+                            ☀️ Switch to Light Mode
+                        {% else %}
+                            🌙 Switch to Dark Mode
+                        {% endif %}
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Security & Password Reset Card -->
+        <div class="settings-card">
+            <div class="settings-card-header">
+                <div class="settings-card-icon">🔑</div>
+                <div>
+                    <h3 class="settings-card-title">Password & Security</h3>
+                    <p class="settings-card-desc">Reset or update your account password using secure hashing algorithms.</p>
+                </div>
+            </div>
+
+            <div class="settings-card-body">
+                <div class="security-info-row">
+                    <div class="security-info-text">
+                        <strong>Encrypted Storage:</strong>
+                        <p>Passwords are protected with scrypt salted cryptographic key derivation.</p>
+                    </div>
+                    <a href="{{ url_for('auth.reset_password') }}" class="btn-secondary" style="font-weight: 700;">
+                        🔑 Reset Password
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Delete Account Card -->
+        <div class="settings-card">
+            <div class="settings-card-header">
+                <div class="settings-card-icon">🗑️</div>
+                <div>
+                    <h3 class="settings-card-title">Delete Account</h3>
+                    <p class="settings-card-desc">Permanently remove your user profile, credentials, and stored benchmark documents.</p>
+                </div>
+            </div>
+
+            <div class="settings-card-body">
+                <div class="danger-info-row">
+                    <div class="security-info-text">
+                        <strong>Permanent Account Removal:</strong>
+                        <p>This action removes all educator credentials and evaluation history permanently from the system.</p>
+                    </div>
+                    <a href="{{ url_for('auth.delete_account') }}" class="btn-danger" style="text-decoration: none; padding: 0.65rem 1.35rem; font-weight: 700; border-radius: var(--radius-md);">
+                        🗑️ Delete Account
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Architecture Specifications -->
+        <div class="settings-card">
+            <div class="settings-card-header">
+                <div class="settings-card-icon">🧠</div>
+                <div>
+                    <h3 class="settings-card-title">Local Engine Configuration</h3>
+                    <p class="settings-card-desc">Offline execution pipeline details and privacy verification.</p>
+                </div>
+            </div>
+
+            <div class="settings-card-body">
+                <div class="engine-spec-grid">
+                    <div class="spec-item">
+                        <span class="spec-label">OCR Engines</span>
+                        <span class="spec-value">Tesseract OCR + EasyOCR PyTorch</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">Semantic Embedding</span>
+                        <span class="spec-value">all-MiniLM-L6-v2 (SBERT Local)</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">Score Regressor</span>
+                        <span class="spec-value">Scikit-Learn Random Forest</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">Data Privacy</span>
+                        <span class="spec-value" style="color: var(--status-completed); font-weight: 700;">100% Local / Zero Cloud APIs</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

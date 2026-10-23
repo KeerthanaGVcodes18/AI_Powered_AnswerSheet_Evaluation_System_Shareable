@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}About Us - AI Powered Automated AnswerSheet Evaluation System{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <div class="hero-pill">ℹ️ System Architecture & Mission</div>
+        <h1 class="page-title">About the Platform</h1>
+        <p class="page-subtitle">
+            An automated, offline-capable answer sheet evaluation system designed for academic transparency, consistency, and local privacy.
+        </p>
+    </div>
+
+    <div class="about-grid">
+        <div class="about-card">
+            <div class="about-icon">🎯</div>
+            <h3>Problem Statement</h3>
+            <p>
+                Manual evaluation of large volumes of student answer scripts is labor-intensive, time-consuming, and subject to subjective grading discrepancies. Traditional digital grading systems either rely heavily on exact keyword matching or require expensive cloud AI APIs with privacy and network constraints.
+            </p>
+        </div>
+
+        <div class="about-card">
+            <div class="about-icon">💡</div>
+            <h3>Our Solution</h3>
+            <p>
+                This system provides a fully self-contained local evaluation platform. It processes both digital typed PDFs and scanned handwritten sheets through a multi-stage pipeline of OpenCV vision preprocessing, Hybrid OCR (Tesseract + EasyOCR), NLP tokenization, Sentence-BERT semantic similarity, and Random Forest regression.
+            </p>
+        </div>
+    </div>
+
+    <div class="section-header" style="margin-top: 3.5rem;">
+        <h2 class="section-title">Technology Stack & Pipeline</h2>
+        <p class="section-subtitle">A zero-cloud, highly optimized Python architecture</p>
+    </div>
+
+    <div class="tech-table-card">
+        <table class="tech-table">
+            <thead>
+                <tr>
+                    <th>Component</th>
+                    <th>Technology / Library</th>
+                    <th>Role in Pipeline</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Web Framework</strong></td>
+                    <td>Python, Flask, Werkzeug</td>
+                    <td>Lightweight server-side routing, session management, and auth</td>
+                </tr>
+                <tr>
+                    <td><strong>Frontend</strong></td>
+                    <td>HTML5, CSS3, Jinja2</td>
+                    <td>Server-side rendered responsive UI with strictly <strong>zero JavaScript</strong></td>
+                </tr>
+                <tr>
+                    <td><strong>Database</strong></td>
+                    <td>SQLite (`sqlite3`)</td>
+                    <td>ACID-compliant local relational storage for users, papers, scripts, and marks</td>
+                </tr>
+                <tr>
+                    <td><strong>PDF Ingestion</strong></td>
+                    <td>PyMuPDF (`fitz`), pypdf</td>
+                    <td>Direct digital text extraction and high-resolution page-to-image rendering</td>
+                </tr>
+                <tr>
+                    <td><strong>Computer Vision</strong></td>
+                    <td>OpenCV (`cv2`)</td>
+                    <td>Image normalization, grayscale, thresholding, and noise reduction</td>
+                </tr>
+                <tr>
+                    <td><strong>Hybrid OCR</strong></td>
+                    <td>Tesseract + EasyOCR</td>
+                    <td>Dual-engine optical character recognition with confidence-based merging</td>
+                </tr>
+                <tr>
+                    <td><strong>Semantic NLP</strong></td>
+                    <td>Sentence-BERT (SBERT)</td>
+                    <td>Dense vector embedding generation and cosine similarity calculation</td>
+                </tr>
+                <tr>
+                    <td><strong>Machine Learning</strong></td>
+                    <td>Random Forest (scikit-learn, joblib)</td>
+                    <td>Multi-feature score prediction based on similarity, length, and coverage</td>
+                </tr>
+                <tr>
+                    <td><strong>Feedback Engine</strong></td>
+                    <td>Local NLP Rule & Feature Engine</td>
+                    <td>Deterministic, concise, student-specific feedback without cloud APIs</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="cta-banner">
+        <h2>Ready to explore the evaluation portal?</h2>
+        <p>Get started with the Teacher workspace or verify student performance records.</p>
+        <div class="hero-actions" style="margin-top: 1.5rem;">
+            <a href="{{ url_for('auth.login') }}" class="btn-primary">Teacher Portal</a>
+            <a href="{{ url_for('support') }}" class="btn-secondary">Read Support Guide</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

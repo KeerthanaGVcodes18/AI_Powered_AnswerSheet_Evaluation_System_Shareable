@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Login - AI Powered Automated AnswerSheet Evaluation System{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-icon">🔐</div>
+            <h2 class="auth-title">Teacher Login</h2>
+            <p class="auth-subtitle">Sign in to access your evaluation dashboard and batches</p>
+        </div>
+
+        <form action="{{ url_for('auth.login', next=request.args.get('next')) }}" method="POST" class="auth-form">
+            <div class="form-group">
+                <label for="email" class="form-label">Email Address</label>
+                <input type="email" id="email" name="email" class="form-input" placeholder="e.g. teacher@university.edu" value="{{ email or '' }}" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" id="password" name="password" class="form-input" placeholder="Enter your password" required>
+            </div>
+
+            <button type="submit" class="btn-primary btn-block">Sign In</button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Don't have an account? <a href="{{ url_for('auth.register') }}">Register as a Teacher</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

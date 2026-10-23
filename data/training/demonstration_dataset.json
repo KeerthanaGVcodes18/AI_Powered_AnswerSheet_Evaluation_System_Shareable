@@ -1,0 +1,90 @@
+[
+  {
+    "description": "Exemplary answer with complete conceptual and keyword coverage",
+    "question": "Explain the concept of Virtual Memory and Paging in Operating Systems.",
+    "model_answer": "Virtual memory is a memory management technique that provides an idealized abstraction of the storage resources. It allows execution of processes that may not be completely in physical memory. Paging divides virtual memory into fixed-sized blocks called pages and physical memory into frames. The Page Table translates virtual addresses to physical addresses using page numbers and offsets.",
+    "student_answer": "Virtual memory is a storage allocation scheme where secondary memory can be addressed as main memory. Paging breaks physical memory into fixed frames and virtual memory into pages. The page table maps page numbers to frame numbers, allowing non-contiguous allocation and process execution even if total memory is larger than RAM.",
+    "ocr_quality": 1.0,
+    "teacher_awarded_score": 9.5
+  },
+  {
+    "description": "Strong answer with minor formatting variation",
+    "question": "Explain the concept of Virtual Memory and Paging in Operating Systems.",
+    "model_answer": "Virtual memory is a memory management technique that provides an idealized abstraction of the storage resources. It allows execution of processes that may not be completely in physical memory. Paging divides virtual memory into fixed-sized blocks called pages and physical memory into frames. The Page Table translates virtual addresses to physical addresses using page numbers and offsets.",
+    "student_answer": "Virtual memory abstracts physical storage allowing execution of programs exceeding RAM size. Paging organizes memory into pages and physical frames using a page table for translation.",
+    "ocr_quality": 0.98,
+    "teacher_awarded_score": 8.8
+  },
+  {
+    "description": "Good answer with slight omissions in translation mechanics",
+    "question": "Explain the concept of Virtual Memory and Paging in Operating Systems.",
+    "model_answer": "Virtual memory is a memory management technique that provides an idealized abstraction of the storage resources. It allows execution of processes that may not be completely in physical memory. Paging divides virtual memory into fixed-sized blocks called pages and physical memory into frames. The Page Table translates virtual addresses to physical addresses using page numbers and offsets.",
+    "student_answer": "Virtual memory allows the computer to run programs larger than available RAM using disk space. Paging divides memory into fixed blocks named pages and physical frames. It prevents external fragmentation.",
+    "ocr_quality": 0.95,
+    "teacher_awarded_score": 7.5
+  },
+  {
+    "description": "Solid B-grade answer covering basic paging",
+    "question": "Explain the concept of Virtual Memory and Paging in Operating Systems.",
+    "model_answer": "Virtual memory is a memory management technique that provides an idealized abstraction of the storage resources. It allows execution of processes that may not be completely in physical memory. Paging divides virtual memory into fixed-sized blocks called pages and physical memory into frames. The Page Table translates virtual addresses to physical addresses using page numbers and offsets.",
+    "student_answer": "Virtual memory maps virtual addresses to physical RAM addresses. Paging splits memory into fixed size blocks.",
+    "ocr_quality": 0.92,
+    "teacher_awarded_score": 6.5
+  },
+  {
+    "description": "Average answer with basic definitions but missing depth",
+    "question": "Explain the concept of Virtual Memory and Paging in Operating Systems.",
+    "model_answer": "Virtual memory is a memory management technique that provides an idealized abstraction of the storage resources. It allows execution of processes that may not be completely in physical memory. Paging divides virtual memory into fixed-sized blocks called pages and physical memory into frames. The Page Table translates virtual addresses to physical addresses using page numbers and offsets.",
+    "student_answer": "Virtual memory is used when RAM is full. Memory is divided into pages and frames.",
+    "ocr_quality": 0.9,
+    "teacher_awarded_score": 5.0
+  },
+  {
+    "description": "Passable answer with minimal key terminology",
+    "question": "Explain the concept of Virtual Memory and Paging in Operating Systems.",
+    "model_answer": "Virtual memory is a memory management technique that provides an idealized abstraction of the storage resources. It allows execution of processes that may not be completely in physical memory. Paging divides virtual memory into fixed-sized blocks called pages and physical memory into frames. The Page Table translates virtual addresses to physical addresses using page numbers and offsets.",
+    "student_answer": "Virtual memory uses hard drive space as extra memory for running programs.",
+    "ocr_quality": 0.88,
+    "teacher_awarded_score": 4.0
+  },
+  {
+    "description": "Poor answer with vague and irrelevant statements",
+    "question": "Explain the concept of Virtual Memory and Paging in Operating Systems.",
+    "model_answer": "Virtual memory is a memory management technique that provides an idealized abstraction of the storage resources. It allows execution of processes that may not be completely in physical memory. Paging divides virtual memory into fixed-sized blocks called pages and physical memory into frames. The Page Table translates virtual addresses to physical addresses using page numbers and offsets.",
+    "student_answer": "Memory is stored inside the computer hard drive and CPU processes instructions.",
+    "ocr_quality": 0.85,
+    "teacher_awarded_score": 2.0
+  },
+  {
+    "description": "Completely irrelevant answer",
+    "question": "Explain the concept of Virtual Memory and Paging in Operating Systems.",
+    "model_answer": "Virtual memory is a memory management technique that provides an idealized abstraction of the storage resources. It allows execution of processes that may not be completely in physical memory. Paging divides virtual memory into fixed-sized blocks called pages and physical memory into frames. The Page Table translates virtual addresses to physical addresses using page numbers and offsets.",
+    "student_answer": "Photosynthesis is the biological process by which green plants convert light energy into chemical energy.",
+    "ocr_quality": 1.0,
+    "teacher_awarded_score": 0.0
+  },
+  {
+    "description": "Scanned answer with good content but moderate OCR noise",
+    "question": "Define TCP three-way handshake.",
+    "model_answer": "The TCP three-way handshake establishes a reliable connection. 1. Client sends SYN packet to server. 2. Server responds with SYN-ACK packet. 3. Client replies with ACK packet.",
+    "student_answer": "TCP connection establishment uses 3 way handshake. Client sends SYN, Server sends SYN ACK, and Client completes with ACK.",
+    "ocr_quality": 0.8,
+    "teacher_awarded_score": 8.5
+  },
+  {
+    "description": "Average TCP answer with missing ACK step",
+    "question": "Define TCP three-way handshake.",
+    "model_answer": "The TCP three-way handshake establishes a reliable connection. 1. Client sends SYN packet to server. 2. Server responds with SYN-ACK packet. 3. Client replies with ACK packet.",
+    "student_answer": "TCP handshake uses SYN and SYN-ACK packets between client and server.",
+    "ocr_quality": 0.85,
+    "teacher_awarded_score": 6.0
+  },
+  {
+    "description": "Weak TCP answer with terminology confusion",
+    "question": "Define TCP three-way handshake.",
+    "model_answer": "The TCP three-way handshake establishes a reliable connection. 1. Client sends SYN packet to server. 2. Server responds with SYN-ACK packet. 3. Client replies with ACK packet.",
+    "student_answer": "TCP is a transport layer protocol that sends packets across routers.",
+    "ocr_quality": 0.9,
+    "teacher_awarded_score": 2.5
+  }
+]

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Student Results Portal (View-Only) - AI AnswerSheet Evaluation System{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper" style="max-width: 1050px; margin: 2.5rem auto; padding: 0 1rem;">
+    <div class="section-header" style="text-align: center; margin-bottom: 2rem;">
+        <div class="hero-pill" style="margin-bottom: 0.5rem;">🎓 Read-Only Student Portal</div>
+        <h1 class="section-title">Published Evaluation Results</h1>
+        <p class="section-subtitle">Browse transparent, AI-evaluated answer sheet transcripts and grades</p>
+    </div>
+
+    <!-- Search & Filter Controls -->
+    <div class="dashboard-card" style="margin-bottom: 2rem; padding: 1.5rem; background: var(--card-bg); border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+            <div style="flex: 1; min-width: 280px; position: relative;">
+                <input type="text" id="studentResultSearch" placeholder="🔍 Search by USN, Student Name, or Subject..." class="form-control" style="width: 100%; padding: 0.75rem 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-main);">
+            </div>
+            <div>
+                <a href="{{ url_for('student.lookup') }}" class="btn-secondary" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.25rem;">
+                    <span>🛡️ Verify Specific Result</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% if results %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem;" id="resultsContainer">
+            {% for res in results %}
+                <div class="sample-result-preview-card result-item-card" data-search-text="{{ res.student_name|lower }} {{ res.usn|lower }} {{ res.subject|lower }}" style="margin-bottom: 0; transition: transform 0.2s, box-shadow 0.2s;">
+                    <div class="result-header" style="padding-bottom: 1rem; border-bottom: 1px solid var(--border-color);">
+                        <div>
+                            <span class="hero-pill" style="font-size: 0.75rem; padding: 0.2rem 0.6rem; margin-bottom: 0.35rem; display: inline-block;">📜 Verified Transcript</span>
+                            <h3 style="font-size: 1.35rem; font-weight: 700; margin: 0.2rem 0; color: var(--text-main);">{{ res.student_name }}</h3>
+                            <div class="result-meta" style="font-size: 0.85rem; color: var(--text-muted);">
+                                <span>USN: <strong>{{ res.usn }}</strong></span>
+                            </div>
+                        </div>
+                        <div class="grade-circle" style="width: 52px; height: 52px;">
+                            <span class="grade-letter" style="font-size: 1.35rem;">{{ res.grade or 'N/A' }}</span>
+                        </div>
+                    </div>
+
+                    <div style="margin: 1rem 0; background: var(--bg-color); padding: 0.85rem; border-radius: var(--radius-md);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                            <span style="font-size: 0.85rem; color: var(--text-muted);">Subject</span>
+                            <span style="font-weight: 600; font-size: 0.9rem; color: var(--text-main);">{{ res.subject }}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 0.85rem; color: var(--text-muted);">Marks Awarded</span>
+                            <span style="font-weight: 700; font-size: 1.1rem; color: var(--primary);">
+                                {{ "%.1f"|format(res.score) }} <span style="font-size: 0.8rem; color: var(--text-muted);">/ {{ "%.1f"|format(res.maximum_marks) }}</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    {% if res.feedback %}
+                        <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; background: rgba(0, 0, 0, 0.02); padding: 0.75rem; border-radius: var(--radius-md); border-left: 3px solid var(--primary);">
+                            <strong>Feedback:</strong> "{{ res.feedback }}"
+                        </div>
+                    {% endif %}
+
+                    <div style="margin-top: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                        <span class="badge badge-completed" style="font-size: 0.75rem;">Verified</span>
+                        <a href="{{ url_for('student.lookup', usn=res.usn, subject=res.subject) }}" class="btn-link" style="font-size: 0.85rem; text-decoration: underline; color: var(--primary); font-weight: 500;">
+                            Verify & Print &rarr;
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state-card" style="text-align: center; padding: 3.5rem 1.5rem; background: var(--card-bg); border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">📜</div>
+            <h3 style="font-size: 1.4rem; font-weight: 600; color: var(--text-main);">No Evaluation Results Published Yet</h3>
+            <p style="color: var(--text-muted); max-width: 480px; margin: 0.5rem auto 1.5rem;">
+                When teachers upload and evaluate answer sheets, finalized scores and transcripts will automatically appear in this view-only student portal.
+            </p>
+            <a href="{{ url_for('student.lookup') }}" class="btn-primary">
+                🔍 Check Specific USN Result
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var searchInput = document.getElementById('studentResultSearch');
+        if (searchInput) {
+            searchInput.addEventListener('input', function(e) {
+                var query = e.target.value.toLowerCase().trim();
+                var items = document.querySelectorAll('.result-item-card');
+                items.forEach(function(item) {
+                    var text = item.getAttribute('data-search-text') || '';
+                    if (!query || text.includes(query)) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        }
+    });
+</script>
+{% endblock %}

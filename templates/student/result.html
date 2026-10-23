@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Evaluation Result - {{ result.student_name }} ({{ result.usn }}){% endblock %}
+
+{% block content %}
+<div class="result-container">
+    <div class="result-card">
+        <!-- Result Header -->
+        <div class="result-header">
+            <div>
+                <div class="hero-pill" style="margin-bottom: 0.5rem;">📜 Official Evaluation Transcript</div>
+                <h1 class="result-title">{{ result.student_name }}</h1>
+                <div class="result-meta">
+                    <span>USN: <strong>{{ result.usn }}</strong></span>
+                    <span>•</span>
+                    <span>Subject: <strong>{{ result.subject }}</strong></span>
+                </div>
+            </div>
+            <div class="result-badge-wrap">
+                <div class="grade-circle grade-{{ result.grade | lower }}">
+                    <span class="grade-letter">{{ result.grade }}</span>
+                    <span class="grade-caption">Grade</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Score Breakdown Grid -->
+        <div class="result-stats-grid">
+            <div class="result-stat-box">
+                <span class="result-stat-label">Total Marks Awarded</span>
+                <div class="result-stat-val">
+                    <span class="score-highlight">{{ result.score }}</span>
+                    <span class="max-score">/ {{ result.maximum_marks }}</span>
+                </div>
+            </div>
+
+            <div class="result-stat-box">
+                <span class="result-stat-label">Letter Grade</span>
+                <div class="result-stat-val" style="color: var(--primary);">
+                    {{ result.grade }}
+                </div>
+            </div>
+
+            <div class="result-stat-box">
+                <span class="result-stat-label">Evaluation Status</span>
+                <div class="result-stat-val">
+                    <span class="badge badge-completed">Verified</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Local Feedback Section -->
+        <div class="feedback-container">
+            <div class="feedback-header">
+                <span class="feedback-icon">💬</span>
+                <h3>Intelligent Evaluation Feedback</h3>
+            </div>
+            <div class="feedback-body" style="white-space: pre-line; line-height: 1.6; font-size: 0.95rem;">
+                {{ result.feedback }}
+            </div>
+        </div>
+
+        <!-- Result Footer Actions -->
+        <div class="result-actions">
+            <a href="{{ url_for('student.lookup') }}" class="btn-primary">
+                🔍 Check Another Result
+            </a>
+            <a href="{{ url_for('home') }}" class="btn-secondary">
+                Return to Home
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
